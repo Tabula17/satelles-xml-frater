@@ -67,8 +67,10 @@ class XmlPart extends SimpleXMLElement
     {
         $dom = dom_import_simplexml($this);
         $parent = $dom->parentNode;
-        $parent->removeChild($dom);
-        $parent->nodeValue = $text;
+        if ($parent === null) {
+            return;
+        }
+        $parent->replaceChild($dom->ownerDocument->createTextNode($text), $dom);
     }
 
     /**
