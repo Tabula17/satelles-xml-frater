@@ -100,12 +100,18 @@ class XmlPart extends SimpleXMLElement
     public function duplicate(): XmlPart
     {
         $dom = dom_import_simplexml($this);
-        $clone = $dom->ownerDocument->importNode(dom_import_simplexml($this)->cloneNode(true), true);
-        //$dom->parentNode->appendChild($clone);
+        $clone = $dom->ownerDocument->importNode($dom->cloneNode(true), true);
         $dom->parentNode->insertBefore($clone, $dom);
-        $path = $clone->getNodePath();
-        return $this->xpath($path)[0];
 
+        // No resolver el clon con `$this->xpath($path)`: el nodo puede estar
+        // desconectado del documento (p. ej. durante loops) y XPath devuelve
+        // un array vacío, haciendo que el índice [0] sea null.
+        // simplexml_import_dom apunta directamente al nodo insertado.
+        $part = simplexml_import_dom($clone, static::class);
+        if (!$part instanceof XmlPart) {
+            throw new \RuntimeException('No se pudo duplicar el nodo XML');
+        }
+        return $part;
     }
 
     /**
