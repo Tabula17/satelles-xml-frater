@@ -24,9 +24,14 @@ class XmlPart extends SimpleXMLElement
         if (PHP_VERSION_ID < 80000) {
             libxml_disable_entity_loader(true);
         }
+        // libxml_get_last_error() es global: en workers persistentes (Swoole)
+        // puede arrastrar errores de requests anteriores. Limpiar antes de
+        // parsear evita falsos "XML mal formado" en el segundo request.
+        libxml_clear_errors();
         parent::__construct($xmlFile, LIBXML_NOCDATA | LIBXML_NOENT | LIBXML_NONET);
-        if (libxml_get_last_error() !== false) {
-            throw new InvalidXmlException("XML mal formado o inseguro: {$xmlFile}");
+        $error = libxml_get_last_error();
+        if ($error !== false) {
+            throw new InvalidXmlException("XML mal formado o inseguro: {$xmlFile} ({$error->message})");
         }
     }
 /*
