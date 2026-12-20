@@ -26,7 +26,7 @@ class XmlPart extends SimpleXMLElement
         }
         parent::__construct($xmlFile, LIBXML_NOCDATA | LIBXML_NOENT | LIBXML_NONET);
         if (libxml_get_last_error() !== false) {
-            throw new InvalidXmlException("XML mal formado o inseguro");
+            throw new InvalidXmlException("XML mal formado o inseguro: {$xmlFile}");
         }
     }
 /*
