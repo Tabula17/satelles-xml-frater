@@ -81,7 +81,11 @@ class XmlPart extends SimpleXMLElement
     public function delete(): void
     {
         $dom = dom_import_simplexml($this);
-        $dom->parentNode->removeChild($dom);
+        // Durante el procesamiento de loops un nodo puede ya haber sido
+        // removido (o ser la raíz), en cuyo caso parentNode es null.
+        if ($dom->parentNode !== null) {
+            $dom->parentNode->removeChild($dom);
+        }
     }
 
     /**
@@ -109,7 +113,9 @@ class XmlPart extends SimpleXMLElement
         // simplexml_import_dom apunta directamente al nodo insertado.
         $part = simplexml_import_dom($clone, static::class);
         if (!$part instanceof XmlPart) {
-            throw new \RuntimeException('No se pudo duplicar el nodo XML');
+            throw new \RuntimeException(
+                'No se pudo duplicar el nodo XML' . ($dom->getNodePath() ? " ({$dom->getNodePath()})" : '')
+            );
         }
         return $part;
     }
